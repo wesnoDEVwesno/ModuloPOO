@@ -176,6 +176,9 @@ class JogoCasa10
     public string Nome {get; private set;} = "";
     public int PosiçãoJogador {get; private set;}
     public int CasaVencedora {get; private set;}
+    public int CasaBonus {get; private set;}
+    public int CasaPenalidade {get; private set;}
+
 
 
 
@@ -185,6 +188,16 @@ class JogoCasa10
         PosiçãoJogador = 0;
         TentativasRestantes = 5;
         CasaVencedora = Random.Shared.Next(1,11);
+        CasaBonus = Random.Shared.Next(1,9);
+        while (CasaBonus == CasaVencedora)
+        {
+            CasaBonus = Random.Shared.Next(1,9);
+        }
+        CasaPenalidade = Random.Shared.Next(3,11);
+        while (CasaPenalidade == CasaVencedora || CasaPenalidade == CasaBonus)
+        {
+            CasaPenalidade = Random.Shared.Next (3,11);   
+        }
     }
 
     public void ExibirInformações()
@@ -235,6 +248,7 @@ class JogoCasa10
         if (TentativasRestantes > 0)
         {
             TentativasRestantes -=1;
+      
         }
     }
 
@@ -267,10 +281,18 @@ class JogoCasa10
 
     public void RealizarJogada(int casas)
     {
-        if (TentativasRestantes > 0 && UltrapassouLimite() == false && TentativasRestantes =! JogadorVenceu())
+        if (PartidaAtiva())
         {
             Movimentar(casas);
-            ConsumirTentativas();    
+            ConsumirTentativas();
+            if (CasaPremiada())
+            {
+                AplicarBonus();
+            }
+            else if (CasaPenalizada())
+            {
+                AplicarPenalidade();
+            }
         }
     }
 
@@ -287,7 +309,80 @@ class JogoCasa10
         }
     }
 
+    public void ExibirResultado()
+    {
+        
+        if (JogadorVenceu())
+        {
+            WriteLine("Parabéns, você venceu!");
+        }
+        else if (UltrapassouLimite())
+        {
+            WriteLine("Você ultrapassou o limite e perdeu!");
+        }
+        else if (TentativasEsgotadas())
+        {
+            WriteLine("Suas tentativas acabaram. Você perdeu!");
+        }
+    }
 
+
+    public bool PartidaAtiva()
+    {
+        if (TentativasRestantes > 0 && UltrapassouLimite() == false && JogadorVenceu() == false)
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
+
+
+
+
+    public bool CasaPremiada ()
+    {
+        if (PosiçãoJogador == CasaBonus)
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
+
+    public void AplicarBonus()
+    {
+        if (CasaPremiada() == true && JogadorVenceu() == false)
+        {   
+            Movimentar(2);
+            WriteLine("Bônus: Avance duas casas");
+        }
+    }
+
+    public bool CasaPenalizada()
+    {
+        if (PosiçãoJogador == CasaPenalidade)
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
+
+    public void AplicarPenalidade()
+    {
+        if (CasaPenalizada() == true && JogadorVenceu() == false)
+        {
+            Movimentar(-2);   
+            WriteLine("Penalidade: Volte duas casas!");
+        }
+    }
 }
 
 
@@ -299,16 +394,33 @@ class Program
     static void Main()
     {
         JogoCasa10 jogoCasa10 = new JogoCasa10 ("Erick");
-        {
+        {   
+            WriteLine($"Bônus: {jogoCasa10.CasaBonus}");
+            WriteLine($"Penalidade: {jogoCasa10.CasaPenalidade}");
             WriteLine($"Casa vencedora: {jogoCasa10.CasaVencedora}");
-            jogoCasa10.ExibirInformações();
-            jogoCasa10.ExibirTentativas();
-            jogoCasa10.RealizarJogada(jogoCasa10.CasaVencedora);
-            if (jogoCasa10.JogadorVenceu())
+            while (jogoCasa10.PartidaAtiva())
             {
-                WriteLine("Parabéns, você venceu!");
+                WriteLine("Quantas casas deseja avançar: ");
+                string avanço = Console.ReadLine()??"";
+                bool converteu = int.TryParse(avanço, out int valor);
+
+
+
+                if (converteu)
+                {
+                    if (jogoCasa10.PartidaAtiva())
+                    {
+                        jogoCasa10.ExibirTentativas();
+                    }
+                }
+                    jogoCasa10.RealizarJogada(valor);
+                    jogoCasa10.ExibirInformações();
+                    jogoCasa10.ExibirResultado();
+                else
+                {
+                    WriteLine("Apenas números inteiros!");
+                }
             }
-            jogoCasa10.ExibirTentativas();
         }
     }
 }
