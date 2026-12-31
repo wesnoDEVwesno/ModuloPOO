@@ -1,4 +1,6 @@
+// 📘 Módulo POO — Aula 6: Classes Abstratas (abstract)
 
+#region Veículo • Carro e Moto
 // using static System.Console;
 
 
@@ -86,19 +88,4 @@
 //         WriteLine();
 //     }
 // }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#endregion
